@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>En eller et</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a study tool used many times a day
+   IDEA a Danish enamel street sign: red field, white lettering, the answer stamped big
+   PICTURE the answer itself: a huge "en"/"et" stamp beside the word, with how to say it
+   COLOUR white ground, Danish red #c8102e for en, deep fjord blue #1f4e8c for et, warm grey rules
+   TYPE Hanken Grotesk 800 display + Hanken Grotesk 400 text
+   LAYOUT laptop: red title band with search inside, result card full width below; phone: same, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#17171a,#f1efec);--soft:light-dark(#6a6560,#a29d97);--rule:light-dark(#e6e1dc,#2c2b2e);--panel:light-dark(#faf8f6,#1b1a1d);--red:light-dark(#c8102e,#e8455c);--redband:#c8102e;--blue:light-dark(#1f4e8c,#6b9be0);--onband:#fff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto}
+header{background:var(--redband);color:var(--onband);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 36px);padding-bottom:36px;position:relative;overflow:hidden}
+header svg.flag{position:absolute;right:-40px;top:0;height:100%;width:auto;opacity:.16;pointer-events:none}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+.sub{margin:0 0 22px;font-size:17px;max-width:40em}
+form{display:flex;gap:10px;flex-wrap:wrap;position:relative}
+input{flex:1 1 240px;font:600 22px/1.2 inherit;font-family:inherit;padding:14px 18px;border-radius:12px;border:2px solid #fff;background:#fff;color:#17171a;min-height:56px}
+input:focus{outline:3px solid #ffd2d9;outline-offset:2px}
+button{font:700 17px/1 inherit;font-family:inherit;border-radius:12px;min-height:48px;padding:0 20px;cursor:pointer;border:2px solid transparent}
+.go{background:#17171a;color:#fff;min-height:56px}
+.go:hover{background:#000}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{min-height:36px;padding:0 14px;font-size:15px;font-weight:600;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
+.chips button:hover{background:rgba(255,255,255,.26)}
+main{padding-block:32px 56px}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;border:1px solid var(--rule);background:var(--panel);border-radius:20px;padding:28px}
+.stamp{width:clamp(120px,22vw,180px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(52px,10vw,84px);letter-spacing:-.03em;background:var(--c);box-shadow:inset 0 0 0 6px var(--panel),inset 0 0 0 9px rgba(255,255,255,.55)}
+.stamp.both{font-size:clamp(30px,5vw,42px)}
+.stamp.q{background:var(--soft)}
+.phrase{font-size:clamp(34px,6vw,56px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.phrase b{color:var(--c)}
+.meta{margin:10px 0 0;color:var(--soft);font-size:16px}
+.forms{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:16px}
+.forms span{white-space:nowrap}
+.forms em{font-style:normal;color:var(--soft);margin-right:6px}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid var(--c);color:var(--c);margin-top:14px}
+.ask{margin-top:14px;background:transparent;color:var(--ink);border-color:var(--rule);min-height:44px;font-size:15px}
+.ask:hover{border-color:var(--ink)}
+.ask[disabled]{opacity:.55;cursor:progress}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;margin-top:40px}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--soft)}
+td:first-child{font-weight:700;white-space:nowrap}
+.g-en{color:var(--red);font-weight:700}
+.g-et{color:var(--blue);font-weight:700}
+#hist{list-style:none;margin:0;padding:0}
+#hist li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+#hist button{background:none;border:0;padding:0;min-height:0;font:600 16px inherit;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.note{color:var(--soft);font-size:14px;margin-top:14px}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.result{grid-template-columns:minmax(0,1fr);justify-items:start;padding:22px}}
+@media(prefers-reduced-motion:no-preference){.stamp{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}}
+@keyframes pop{from{transform:scale(.6) rotate(-12deg)}to{transform:none}}
+</style>
+
+<header class="band">
+  <svg class="flag" viewBox="0 0 370 280" aria-hidden="true"><rect x="120" y="0" width="40" height="280" fill="#fff"/><rect x="0" y="120" width="370" height="40" fill="#fff"/></svg>
+  <div class="wrap">
+    <h1>En eller et?</h1>
+    <p class="sub">Skriv et dansk navneord, og se om det hedder <b>en</b> eller <b>et</b>.</p>
+    <form id="f" autocomplete="off">
+      <input id="q" type="text" placeholder="fx hus, bil, æble…" lang="da" aria-label="Dansk ord" autocapitalize="off" spellcheck="false">
+      <button class="go" type="submit">Tjek</button>
+    </form>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section class="result" id="res" aria-live="polite"></section>
+
+    <div class="grid">
+      <section>
+        <h2>Tommelfingerregler</h2>
+        <p style="margin:0 0 10px">Omkring 75 % af alle danske navneord er <span class="g-en">en</span>-ord. Endelsen afslører det tit:</p>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>Endelse</th><th>Køn</th><th>Eksempler</th></tr></thead>
+          <tbody id="rules"></tbody>
+        </table></div>
+        <p class="note">Sammensatte ord følger det sidste led: <i>et hus</i> → <i>et sommerhus</i>, <i>en bane</i> → <i>en fodboldbane</i>.</p>
+      </section>
+      <section>
+        <h2>Seneste opslag</h2>
+        <ul id="hist"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+const EN = `mand kvinde dreng pige ven veninde far mor bror søster søn datter onkel tante fætter kusine baby nabo kollega lærer elev student læge sygeplejerske chef kok familie forælder bedstefar bedstemor kæreste kone hund kat hest ko gris fugl fisk mus ræv ulv bjørn høne kylling and gås ged elefant løve tiger abe slange frø bi myre edderkop sommerfugl hval haj by gade vej bro skov sø strand mark have park kirke skole butik restaurant cafe bar station lufthavn bank stol sofa seng lampe dør væg trappe stue bil bus cykel båd lastbil motorcykel taxa metro computer telefon mobil skærm printer kop tallerken kniv gaffel ske gryde pande flaske dåse pose taske kuffert nøgle lomme jakke frakke skjorte bluse kjole nederdel trøje sko støvle hue hat handske sok mad kage pizza burger sandwich suppe salat ost pølse kartoffel tomat agurk gulerod pære banan appelsin citron kaffe te mælk vin juice sodavand morgenmad frokost aftensmad dag uge måned time minut morgen formiddag eftermiddag aften nat weekend sommer vinter mandag tirsdag onsdag torsdag fredag lørdag søndag tid idé ide historie bog avis film musik sang krop hånd arm fod finger tå mund næse tand hals ryg mave skulder læbe tunge hjerne sol måne stjerne himmel regn sne vind sky storm farve pris regning krone dans sport fodbold kamp gave fest ferie rejse plan liste side dyne pude blomst plante pen blyant saks sæbe tandbørste pakke kasse kurv lejlighed villa hytte etage altan terrasse garage flod å bakke dal klippe sten jord verden opgave lektion eksamen karakter klasse pause fejl ting lyd stemme guitar tromme fløjte radio maskine motor regel lov retning stat region kommune regering konge dronning prins prinsesse krig fred kærlighed sorg glæde angst lykke frygt smerte sygdom medicin pille tandlæge sundhed virksomhed løn skat pension konto kunde vare mail besked adresse hjemmeside app fil mappe kode tro sjæl ånd ild bølge havn kyst ø gulerod dreng sekretær bager slagter frisør tjener bonde præst soldat pilot kunstner forfatter maler politiker direktør avis ugeavis kirkegård skuffe gaffel spand tallerken kniv lysestage vase uge hilsen samtale diskussion mening grund årsag forskel løsning chance mulighed fremtid fortid nutid begyndelse ende slutning uddannelse sprogskole bil`;
+const ET = `hus barn æble æg bord vindue gulv tag loft værelse køkken badeværelse soveværelse hjem ur glas brød smør kød vand sukker salt mel land sprog folk menneske dyr træ blad bær jordbær løg hjerte øje øre hoved ben hår ansigt knæ bryst navn ord spørgsmål svar problem job arbejde firma kontor møde projekt tog fly skib hjul år sekund kvarter døgn liv vejr lys mørke billede kort brev papir bjerg hav slot tårn museum teater bibliotek hotel hospital apotek universitet gymnasium supermarked marked torv køleskab komfur spejl tæppe gardin skab bad tøj bælte slips tv fjernsyn kamera instrument klaver spil eventyr digt kapitel emne fag kursus sted område center system program netværk internet kys smil kæledyr får lam svin føl egern insekt æsel firben postkort frimærke beløb lån salg køb tilbud resultat eksempel forslag formål valg ønske håb minde forhold venskab ægteskab selskab landskab fællesskab samfund parti ministerium sygehus værksted hegn trin stykke par hold medlem publikum ansvar initiativ niveau tema symbol dokument bevis faktum forår efterår tidspunkt øjeblik århundrede årti måltid krus bestik fad sværd våben værktøj søm reb net bånd ror sejl dæk stearinlys håndklæde sand hjørne vindue bageri køn alfabet telt fængsel kloster rådhus pas visum gebyr kvarter ferieophold ophold udstyr legetøj vandløb fyrtårn hospital sofabord tag vaskerum rum lokale kontor kryds lyskryds fortov`;
+const DICT = {};
+EN.split(/\s+/).forEach(w => w && (DICT[w] = "en"));
+ET.split(/\s+/).forEach(w => w && (DICT[w] = "et"));
+["øl","sodavand","cola","gummi"].forEach(w => DICT[w] = "both");
+
+const RULES = [
+  ["hed","en","frihed, sandhed, lejlighed"],
+  ["ning","en","regning, tegning, løsning"],
+  ["tion","en","station, nation, information"],
+  ["sion","en","pension, version, diskussion"],
+  ["isme","en","turisme, realisme"],
+  ["dom","en","sygdom, ungdom, rigdom"],
+  ["tet","en","kvalitet, aktivitet, universitet*"],
+  ["inde","en","veninde, lærerinde"],
+  ["ist","en","pianist, journalist"],
+  ["ør","en","frisør, chauffør, ingeniør"],
+  ["skab","et","venskab, selskab, landskab"],
+  ["ment","et","dokument, instrument, element"],
+  ["eri","et","bageri, fiskeri, maleri"],
+  ["um","et","museum, gymnasium, centrum"],
+  ["dømme","et","omdømme, herredømme"],
+  ["tøj","et","legetøj, værktøj, køretøj"]
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const color = g => g === "et" ? "var(--blue)" : g === "en" ? "var(--red)" : "var(--soft)";
+
+$("rules").innerHTML = RULES.map(([e,g,x]) => `<tr><td>-${e}</td><td class="g-${g}">${g}</td><td>${x}</td></tr>`).join("");
+$("rules").insertAdjacentHTML("beforeend", `<tr><td colspan="3" style="font-weight:400;color:var(--soft)">*universitet er den kendte undtagelse: <b class="g-et">et</b> universitet.</td></tr>`);
+
+function definite(w, g){
+  if (g === "both") return "";
+  if (/e$/.test(w)) return w + (g === "en" ? "n" : "t");
+  return "";
+}
+
+function lookup(raw){
+  const w = raw.trim().toLowerCase().replace(/^(en|et)\s+/, "");
+  if (!w) return null;
+  if (DICT[w]) return {w, g: DICT[w], how: "dict"};
+  for (let i = 1; i < w.length - 2; i++) {
+    const tail = w.slice(i), head = w.slice(0, i);
+    if (DICT[tail] && tail.length >= 2) return {w, g: DICT[tail], how: "compound", part: tail, head};
+  }
+  if (w === "universitet") return {w, g: "et", how: "dict"};
+  for (const [e,g] of RULES) if (w.endsWith(e) && w.length > e.length + 1) return {w, g, how: "rule", ending: e};
+  return {w, g: null, how: "unknown"};
+}
+
+function render(r, ai){
+  const res = $("res");
+  if (!r) { res.innerHTML = ""; return; }
+  const g = ai ? ai.gender : r.g;
+  res.style.setProperty("--c", color(g));
+  let stamp, phrase, meta = "", badge = "", forms = "";
+  if (!g) {
+    stamp = `<div class="stamp q">?</div>`;
+    phrase = `<p class="phrase">${esc(r.w)}</p>`;
+    meta = "Ordet er ikke på ordlisten og har ingen sigende endelse. De fleste navneord er <b class=\"g-en\">en</b>-ord, så det er det sikreste gæt.";
+  } else {
+    const label = g === "both" ? "en/et" : g;
+    stamp = `<div class="stamp${g === "both" ? " both" : ""}">${label}</div>`;
+    phrase = `<p class="phrase"><b>${label}</b> ${esc(r.w)}</p>`;
+    if (ai) {
+      badge = `<span class="badge">Svar fra Claude</span>`;
+      forms = [["bestemt form",ai.definite],["flertal",ai.plural],["engelsk",ai.english]].filter(x => x[1]).map(([k,v]) => `<span><em>${k}</em>${esc(v)}</span>`).join("");
+      if (ai.note) meta = esc(ai.note);
+    } else {
+      const d = definite(r.w, g);
+      if (d) forms = `<span><em>bestemt form</em>${esc(d)}</span>`;
+      if (g === "both") meta = "Begge bruges: <i>en</i> om én portion, <i>et</i> om drikken generelt.";
+      else if (r.how === "compound") meta = `Sammensat ord: det følger det sidste led, <b>${g} ${esc(r.part)}</b>.`;
+      else if (r.how === "rule") meta = `Ikke på ordlisten, men ord der ender på <b>-${esc(r.ending)}</b>, er som regel <b>${g}</b>-ord.`;
+      badge = `<span class="badge">${r.how === "dict" ? "Fra ordlisten" : r.how === "compound" ? "Fra sidste led" : "Tommelfingerregel"}</span>`;
+    }
+  }
+  const canAsk = !ai && r.how !== "dict" && sampleFn;
+  res.innerHTML = `${stamp}<div>${phrase}${forms ? `<div class="forms">${forms}</div>` : ""}${meta ? `<p class="meta">${meta}</p>` : ""}${badge}${canAsk ? `<div><button class="ask" id="ask">Spørg Claude</button></div>` : ""}<p class="meta" id="err"></p></div>`;
+  if (canAsk) $("ask").onclick = () => askClaude(r);
+}
+
+let sampleFn = null;
+async function askClaude(r){
+  const b = $("ask"); b.disabled = true; b.textContent = "Tjekker…";
+  try {
+    const a = await sampleFn.json(`You are a Danish grammar expert. For the Danish word "${r.w}", reply with JSON only: {"isNoun": boolean, "gender": "en" | "et" | "both" | null, "definite": "definite singular form, e.g. huset", "plural": "indefinite plural, e.g. huse", "english": "short English meaning", "note": "one short sentence for a learner, in Danish, only if useful (e.g. a spelling correction or why it is unusual), else empty"}. If it is not a noun or not Danish, set gender to null and explain in note.`, {modelTier: "quick"});
+    const g = ["en","et","both"].includes(a && a.gender) ? a.gender : null;
+    if (!g) { $("err").textContent = (a && a.note) || "Claude mener ikke, at det er et dansk navneord."; b.remove(); return; }
+    const ai = {gender: g, definite: a.definite, plural: a.plural, english: a.english, note: a.note};
+    render(r, ai); save(r.w, g);
+  } catch (e) {
+    b.disabled = false; b.textContent = "Spørg Claude";
+    $("err").textContent = e && e.code === "rate_limited" ? "For mange spørgsmål lige nu. Prøv igen om et minut." : "Kunne ikke få fat i Claude herfra.";
+    if (e && e.code === "not_granted") { sampleFn = null; b.remove(); }
+  }
+}
+
+let hist = [];
+try { hist = JSON.parse(localStorage.getItem("enet-hist") || "[]"); } catch {}
+if (!hist.length) hist = [["hus","et"],["bil","en"],["æble","et"],["sommerhus","et"],["frihed","en"]];
+function save(w, g){
+  if (!g) return;
+  hist = [[w,g], ...hist.filter(h => h[0] !== w)].slice(0, 12);
+  try { localStorage.setItem("enet-hist", JSON.stringify(hist)); } catch {}
+  drawHist();
+}
+function drawHist(){
+  $("hist").innerHTML = hist.map(([w,g]) => `<li><button data-w="${esc(w)}">${esc(w)}</button><span class="g-${g === "et" ? "et" : "en"}">${g === "both" ? "en/et" : g}</span></li>`).join("");
+}
+$("hist").onclick = e => { const w = e.target.closest("button")?.dataset.w; if (w) check(w); };
+
+function check(word){
+  $("q").value = word;
+  const r = lookup(word);
+  render(r);
+  if (r && r.g) save(r.w, r.g);
+}
+$("f").addEventListener("submit", e => { e.preventDefault(); check($("q").value); });
+
+const samples = ["hus","bil","æble","fodboldbane","kærlighed","universitet","øl"];
+$("chips").innerHTML = samples.map(s => `<button type="button" data-w="${s}">${s}</button>`).join("");
+$("chips").onclick = e => { const w = e.target.closest("button")?.dataset.w; if (w) check(w); };
+
+drawHist();
+check("hus");
+$("q").value = "";
+
+(async () => {
+  try { sampleFn = await window.claude?.use?.("sample"); } catch { sampleFn = null; }
+  const cur = $("q").value || "hus";
+  const r = lookup(cur); if (r && r.how !== "dict") render(r);
+})();
+}
+</script>
+
+</body></html>
